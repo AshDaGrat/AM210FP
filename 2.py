@@ -6,21 +6,14 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 
-# monkey.py must define: image_matrix = <2D numpy array>
 img = Image.open("monkey.png").convert("L")
 image_matrix = np.array(img, dtype=float) / 255.0
 
-
-# =========================
-# SVD via eigen decomposition (numpy)
-# =========================
+# SVD 
 
 def svd_via_eigendecomp(A):
     """
     Compute SVD of A using eigen decomposition of A^T A.
-    Uses numpy matrix operations and eigen decomposition.
-    A: (m, n)
-    Returns U (m, m), Sigma (m, n), V (n, n), singular values (min(m, n),)
     """
     AtA = A.T @ A  # (n, n)
 
@@ -82,10 +75,7 @@ def save_grayscale_image_rescaled(A, path):
     img = Image.fromarray(A_uint8, mode="L")
     img.save(path)
 
-
-# =========================
-# Linear autoencoder in PyTorch
-# =========================
+# Linear autoencoder 
 
 class LinearAutoencoder(nn.Module):
     def __init__(self, input_dim, hidden_dim):
@@ -101,7 +91,6 @@ class LinearAutoencoder(nn.Module):
 
 def train_autoencoder_pytorch(x_np, hidden_dim=50, epochs=2000, lr=1e-3, seed=42):
     """
-    x_np: numpy array of shape (1, D)
     Returns: trained model, hidden representation, reconstruction, train_time, run_time, loss_history
     """
     torch.manual_seed(seed)
@@ -149,17 +138,13 @@ def train_autoencoder_pytorch(x_np, hidden_dim=50, epochs=2000, lr=1e-3, seed=42
     return model, h_np, y_np, train_time, run_time, loss_history
 
 
-# =========================
-# Main script
-# =========================
-
 def main():
     # Load image from monkey.py and normalize if needed
     A = image_matrix.astype(float)
     if A.max() > 1.0:
         A = A / 255.0
 
-    # ---------- SVD full reconstruction ----------
+    # SVD full reconstruction
     svd_full_start = time.perf_counter()
     A_full, sing_vals_full = reconstruct_full(A)
     svd_full_end = time.perf_counter()
@@ -167,7 +152,7 @@ def main():
 
     save_grayscale_image_rescaled(A_full, "monkey_reconstructed_full.png")
 
-    # ---------- SVD rank-n reconstruction ----------
+    # SVD rank-n reconstruction
     n_singular = 50
     svd_rank_start = time.perf_counter()
     A_rank_n, sing_vals_rank = reconstruct_rank_n(A, n_singular)
@@ -178,7 +163,7 @@ def main():
         A_rank_n, f"monkey_reconstructed_rank_{n_singular}.png"
     )
 
-    # ---------- PyTorch linear autoencoder on flattened image ----------
+    # PyTorch linear autoencoder on flattened image 
     x_np = A.reshape(1, -1)        # shape (1, D)
 
     model, h_np, y_np, train_time, run_time, loss_history = train_autoencoder_pytorch(
